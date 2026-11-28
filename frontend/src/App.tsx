@@ -2,6 +2,7 @@ import { Routes, Route, Link } from 'react-router-dom';
 import { TotemPage } from './pages/TotemPage';
 import { MonitorPage } from './pages/MonitorPage.tsx';
 import { AtendentePage } from './pages/AtendentePage.tsx';
+import { AdminPage } from './pages/AdminPage.tsx';
 
 
 function HomeHub() {
@@ -59,7 +60,7 @@ export default function App() {
       <Route path="/totem" element={<TotemPage />} />
       <Route path="/atendente" element={<AtendentePage />} />
       <Route path="/monitor" element={<MonitorPage />} />
-
+      <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );
 }
