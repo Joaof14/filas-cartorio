@@ -58,11 +58,9 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomeHub />} />
       <Route path="/totem" element={<TotemPage />} />
-      <Route path="/atendente" element={<PlaceholderPage title="🧑‍💼 Painel do Atendente (Sprint 4)" />} />
-      <Route path="/monitor" element={<MonitorPage />} />
       <Route path="/atendente" element={<AtendentePage />} />
+      <Route path="/monitor" element={<MonitorPage />} />
       <Route path="/admin" element={<AdminPage />} />
-
     </Routes>
   );
 }
