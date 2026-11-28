@@ -47,7 +47,7 @@ export function AdminPage() {
               📊 Relatórios e Gestão do Cartório
             </h1>
             <p style={{ color: '#64748b' }}>
-              Métricas de Produtividade e Cumprimento da Lei nº 10.048/2000 (Proporção 2:1)
+              Métricas de Produtividade e Cumprimento da Lei nº 10.048/2000 (Prioridade Legal)
             </p>
           </div>
           <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
