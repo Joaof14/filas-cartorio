@@ -1,6 +1,8 @@
 import { Routes, Route, Link } from 'react-router-dom';
 import { TotemPage } from './pages/TotemPage';
 import { MonitorPage } from './pages/MonitorPage.tsx';
+import { OfflineBanner } from './components/OfflineBanner.tsx';
+
 
 
 function HomeHub() {
@@ -54,6 +56,7 @@ function PlaceholderPage({ title }: { title: string }) {
 export default function App() {
   return (
     <Routes>
+    <OfflineBanner />
       <Route path="/" element={<HomeHub />} />
       <Route path="/totem" element={<TotemPage />} />
       <Route path="/atendente" element={<PlaceholderPage title="🧑‍💼 Painel do Atendente (Sprint 4)" />} />
