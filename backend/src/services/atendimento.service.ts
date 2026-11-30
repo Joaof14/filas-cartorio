@@ -8,51 +8,18 @@ export class AtendimentoService {
     const guiche = await prisma.guiche.findUnique({ where: { id: guicheId } });
     if (!guiche || !guiche.ativo) throw new Error('Guichê inválido ou desativado.');
 
-    const inicioDoDia = new Date();
-    inicioDoDia.setHours(0, 0, 0, 0);
-
     return prisma.$transaction(async (tx) => {
-      // 1. Consulta as ultimas duas chamadas realizadas hoje
-      const ultimasDuasChamadas = await tx.senha.findMany({
-        where: {
-          chamadaEm: { gte: inicioDoDia },
-          status: { in: ['CHAMANDO', 'EM_ATENDIMENTO', 'FINALIZADA'] },
-        },
-        orderBy: { chamadaEm: 'desc' },
-        take: 2,
-      });
-
-      // Verifica se as duas ultimas chamadas foram prioritarias
-      const duasUltimasForamPrioritarias =
-        ultimasDuasChamadas.length === 2 &&
-        ultimasDuasChamadas.every((s) => s.tipoPrioridade === 'PRIORITARIA');
-
-      // Verifica disponibilidade em cada fila
-      const temGeralAguardando = await tx.senha.findFirst({
-        where: { status: 'AGUARDANDO', tipoPrioridade: 'GERAL' },
-        orderBy: { createdAt: 'asc' },
+      // Busca a proxima senha da fila (Prioritaria tem preferencia absoluta sobre Geral)
+      const proximaSenha = await tx.senha.findFirst({
+        where: { status: 'AGUARDANDO' },
+        orderBy: [
+          { tipoPrioridade: 'desc' }, // PRIORITARIA primeiro
+          { createdAt: 'asc' },        // Fila por ordem de chegada
+        ],
         include: { servico: true },
       });
 
-      const temPrioritariaAguardando = await tx.senha.findFirst({
-        where: { status: 'AGUARDANDO', tipoPrioridade: 'PRIORITARIA' },
-        orderBy: { createdAt: 'asc' },
-        include: { servico: true },
-      });
-
-      let proximaSenha: any = null;
-
-      // REGRA DE INTERCALACAO 2:1
-      if (duasUltimasForamPrioritarias && temGeralAguardando) {
-        // Intercala: cede a vez para a fila geral para evitar starvation
-        proximaSenha = temGeralAguardando;
-      } else if (temPrioritariaAguardando) {
-        // Prioridade legal padrão
-        proximaSenha = temPrioritariaAguardando;
-      } else if (temGeralAguardando) {
-        // Esgotada a fila prioritaria, chama a geral
-        proximaSenha = temGeralAguardando;
-      } else {
+      if (!proximaSenha) {
         throw new Error('Não há senhas aguardando atendimento na fila do cartório.');
       }
 
