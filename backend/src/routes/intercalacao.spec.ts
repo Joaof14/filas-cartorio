@@ -4,7 +4,7 @@ import { buildApp } from '../server.js';
 import { prisma } from '../lib/prisma.js';
 import { FastifyInstance } from 'fastify';
 
-describe('Suíte de Testes — Intercalação Legal 2:1 e Relatórios', () => {
+describe('Suíte de Testes — Prioridade Legal e Relatórios', () => {
   let app: FastifyInstance;
   let servicoId: string;
   let guicheId: string;
@@ -29,23 +29,23 @@ describe('Suíte de Testes — Intercalação Legal 2:1 e Relatórios', () => {
     await app.close();
   });
 
-  it('Deve intercalar 1 senha Geral após 2 chamadas Prioritárias consecutivas', async () => {
-    await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
-    await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
-    await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
+  it('Deve priorizar somente as senhas Prioritárias primeiro antes da Geral', async () => {
     await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'GERAL' });
-
+    await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
+    await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
+    await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
 
     const c1 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
     expect(c1.body.tipoPrioridade).toBe('PRIORITARIA');
 
-
     const c2 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
     expect(c2.body.tipoPrioridade).toBe('PRIORITARIA');
 
-
     const c3 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
-    expect(c3.body.tipoPrioridade).toBe('GERAL');
+    expect(c3.body.tipoPrioridade).toBe('PRIORITARIA');
+
+    const c4 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
+    expect(c4.body.tipoPrioridade).toBe('GERAL');
   });
 
   it('GET /api/relatorios/resumo — Deve retornar métricas de TME e TMA numéricas válidas', async () => {
