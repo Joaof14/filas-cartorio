@@ -9,7 +9,7 @@
     "dev": "bash -c 'trap \"docker compose stop\" EXIT; tsx watch src/server.ts'",
     "dev:only": "tsx watch src/server.ts",
     "build": "tsup src/server.ts --out-dir dist",
-    "start": "node dist/server.js"
+    "start": "node dist/server.cjs"
   },
   "keywords": [],
   "author": "",

@@ -45,15 +45,6 @@ function HomeHub() {
   );
 }
 
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <div style={{ padding: 40, textAlign: 'center' }}>
-      <h2>{title}</h2>
-      <Link to="/" style={{ color: 'var(--color-primary)' }}>← Voltar</Link>
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <>
