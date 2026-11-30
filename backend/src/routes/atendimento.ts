@@ -7,7 +7,6 @@ import { prisma } from '../lib/prisma.js';
 export async function atendimentoRoutes(app: FastifyInstance) {
   const atendimentoService = new AtendimentoService();
 
-  // POST /api/atendimento/chamar-proximo
   app.post('/api/atendimento/chamar-proximo', async (request, reply) => {
     const schema = z.object({ guicheId: z.string().uuid() });
     const parsed = schema.safeParse(request.body);
@@ -19,7 +18,6 @@ export async function atendimentoRoutes(app: FastifyInstance) {
     try {
       const chamada = await atendimentoService.chamarProximo(parsed.data.guicheId);
 
-      // Dispara broadcast no Socket.IO para o Monitor TV e guiches
       try {
         const io = getIO();
         io.emit('senha:chamada', chamada);
@@ -33,7 +31,7 @@ export async function atendimentoRoutes(app: FastifyInstance) {
     }
   });
 
-  // POST /api/atendimento/rechamar
+
   app.post('/api/atendimento/rechamar', async (request, reply) => {
     const schema = z.object({
       senhaId: z.string().uuid(),
@@ -70,7 +68,7 @@ export async function atendimentoRoutes(app: FastifyInstance) {
     }
   });
 
-  // POST /api/atendimento/iniciar
+
   app.post('/api/atendimento/iniciar', async (request, reply) => {
     const schema = z.object({ senhaId: z.string().uuid() });
     const parsed = schema.safeParse(request.body);
@@ -85,7 +83,7 @@ export async function atendimentoRoutes(app: FastifyInstance) {
     }
   });
 
-  // POST /api/atendimento/finalizar
+
   app.post('/api/atendimento/finalizar', async (request, reply) => {
     const schema = z.object({ senhaId: z.string().uuid() });
     const parsed = schema.safeParse(request.body);
@@ -100,7 +98,7 @@ export async function atendimentoRoutes(app: FastifyInstance) {
     }
   });
 
-  // POST /api/atendimento/ausente
+
   app.post('/api/atendimento/ausente', async (request, reply) => {
     const schema = z.object({ senhaId: z.string().uuid() });
     const parsed = schema.safeParse(request.body);
@@ -115,7 +113,7 @@ export async function atendimentoRoutes(app: FastifyInstance) {
     }
   });
 
-  // POST /api/atendimento/transferir
+
   app.post('/api/atendimento/transferir', async (request, reply) => {
     const schema = z.object({
       senhaId: z.string().uuid(),
@@ -133,7 +131,6 @@ export async function atendimentoRoutes(app: FastifyInstance) {
     }
   });
 
-  // GET /api/atendimento/estatisticas-fila
   app.get('/api/atendimento/estatisticas-fila', async (request, reply) => {
     const stats = await atendimentoService.obterEstatisticasFila();
     return reply.status(200).send(stats);
