@@ -12,10 +12,11 @@ describe('Suíte de Testes — Chamadas de Senha e Notificação no Monitor', ()
   beforeAll(async () => {
     app = await buildApp();
     await app.ready();
-    await prisma.senha.deleteMany({
-      where: { status: 'AGUARDANDO' },
-    });
-    // Obter servico e guiche validos
+    await prisma.$transaction([
+      prisma.atendimento.deleteMany(),
+      prisma.senha.deleteMany(),
+    ]);
+
     const resServicos = await supertest(app.server).get('/api/servicos');
     servicoId = resServicos.body[0].id;
 
@@ -28,12 +29,11 @@ describe('Suíte de Testes — Chamadas de Senha e Notificação no Monitor', ()
   });
 
   it('POST /api/senhas/chamar — Deve chamar a proxima senha e mudar status para CHAMANDO', async () => {
-    // 1. Emite uma nova senha para teste
+
     await supertest(app.server)
       .post('/api/senhas/emitir')
       .send({ servicoId, tipoPrioridade: 'GERAL' });
 
-    // 2. Chama a senha usando o guiche
     const response = await supertest(app.server)
       .post('/api/senhas/chamar')
       .send({ guicheId });
@@ -47,17 +47,17 @@ describe('Suíte de Testes — Chamadas de Senha e Notificação no Monitor', ()
   });
 
   it('POST /api/senhas/chamar — Deve priorizar senhas PRIORITARIAS sobre GERAIS', async () => {
-    // Emite uma senha geral
+
     await supertest(app.server)
       .post('/api/senhas/emitir')
       .send({ servicoId, tipoPrioridade: 'GERAL' });
 
-    // Emite uma senha prioritaria logo em seguida
+    
     const resPrioritaria = await supertest(app.server)
       .post('/api/senhas/emitir')
       .send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
 
-    // O sistema deve chamar primeiro a prioritaria
+    
     const response = await supertest(app.server)
       .post('/api/senhas/chamar')
       .send({ guicheId });
