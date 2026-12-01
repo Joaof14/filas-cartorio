@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import type { Servico, Senha, TipoPrioridade } from '../types';
 import { CardServico } from '../components/CardServico';
@@ -82,12 +81,6 @@ export function TotemPage() {
           {servicos.map((s) => (
             <CardServico key={s.id} servico={s} onSelect={setServicoSelecionado} />
           ))}
-        </div>
-
-        <div style={{ marginTop: '28px', textAlign: 'center' }}>
-          <Link to="/" style={{ color: '#64748b', textDecoration: 'none', fontSize: '0.9rem' }}>
-            ← Voltar ao Menu Inicial
-          </Link>
         </div>
       </div>
 

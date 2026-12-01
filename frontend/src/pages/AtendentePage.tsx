@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { api, type EstatisticasFila } from '../services/api.ts';
 import { type Guiche, type Servico } from '../types/index.ts';
 import { socket } from '../services/socket.ts';
@@ -163,9 +162,6 @@ export function AtendentePage() {
                 Escolha o guichê em que você irá atender. Guichês abertos em outras abas ficam bloqueados.
               </p>
             </div>
-            <Link to="/" style={{ color: '#64748b', textDecoration: 'none', fontWeight: 600 }}>
-              ← Início
-            </Link>
           </header>
 
           {aviso && (
@@ -239,7 +235,6 @@ export function AtendentePage() {
             >
               🔄 Trocar Guichê
             </button>
-            <Link to="/" style={{ color: '#64748b', textDecoration: 'none' }}>← Início</Link>
           </div>
         </header>
 

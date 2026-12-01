@@ -11,7 +11,7 @@ interface ResumoKPI {
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 
-                    (import.meta.env.DEV ? 'http://localhost:3333/api' : '/api');
+                    (import.meta.env.DEV ? `http://${window.location.hostname}:3333/api` : '/api');
 
 export function AdminPage() {
   const [metricas, setMetricas] = useState<ResumoKPI | null>(null);

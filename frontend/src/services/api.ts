@@ -1,10 +1,10 @@
 import type { Servico, Guiche, Senha, TipoPrioridade } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ||
-                    (import.meta.env.DEV ? 'http://localhost:3333/api' : '/api');
+                    (import.meta.env.DEV ? `http://${window.location.hostname}:3333/api` : '/api');
                   
 const HEALTH_URL = import.meta.env.DEV
-  ? 'http://localhost:3333/health'
+  ? `http://${window.location.hostname}:3333/health`
   : '/health';
 
 export interface ChamadaRecente {
