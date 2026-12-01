@@ -16,7 +16,7 @@ export class AtendimentoService {
       const ultimasDuasChamadas = await tx.senha.findMany({
         where: {
           chamadaEm: { gte: inicioDoDia },
-          status: { in: ['CHAMANDO', 'EM_ATENDIMENTO', 'FINALIZADA'] },
+          status: { in: ['CHAMANDO', 'EM_ATENDIMENTO', 'FINALIZADA', 'AUSENTE'] },
         },
         orderBy: { chamadaEm: 'desc' },
         take: 2,

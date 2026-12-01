@@ -33,19 +33,27 @@ describe('Suíte de Testes — Intercalação Legal 2:1 e Relatórios', () => {
     await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
     await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
     await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
+    await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'PRIORITARIA' });
+    await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'GERAL' });
     await supertest(app.server).post('/api/senhas/emitir').send({ servicoId, tipoPrioridade: 'GERAL' });
 
-  
     const c1 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
     expect(c1.body.tipoPrioridade).toBe('PRIORITARIA');
-
 
     const c2 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
     expect(c2.body.tipoPrioridade).toBe('PRIORITARIA');
 
-
     const c3 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
     expect(c3.body.tipoPrioridade).toBe('GERAL');
+
+    const c4 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
+    expect(c4.body.tipoPrioridade).toBe('PRIORITARIA');
+
+    const c5 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
+    expect(c5.body.tipoPrioridade).toBe('PRIORITARIA');
+
+    const c6 = await supertest(app.server).post('/api/atendimento/chamar-proximo').send({ guicheId });
+    expect(c6.body.tipoPrioridade).toBe('GERAL');
   });
 
   it('GET /api/relatorios/resumo — Deve retornar métricas de TME e TMA numéricas válidas', async () => {
