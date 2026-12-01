@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "bash -c 'docker rm -f cartorio_postgres 2>/dev/null || true; trap \"docker compose -f ../docker-compose.yml stop\" EXIT; docker compose -f ../docker-compose.yml up --build'",
-    "dev:vite": "vite",
+    "dev": "vite",
+    "dev:docker": "bash -c 'docker rm -f cartorio_postgres 2>/dev/null || true; trap \"docker compose -f ../docker-compose.yml stop\" EXIT; docker compose -f ../docker-compose.yml up --build'",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
