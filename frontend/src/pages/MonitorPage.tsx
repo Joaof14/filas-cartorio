@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { socket } from '../services/socket.ts';
 import { api, type ChamadaRecente } from '../services/api.ts';
 import { tocarGongoChamada, falarSenhaChamada } from '../utils/somChamada.ts';
@@ -56,7 +55,6 @@ export function MonitorPage() {
 
       <header style={{ padding: '20px 40px', background: '#070d1e', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 style={{ fontSize: '1.6rem', fontWeight: 800 }}>🏛️ PAINEL DE CHAMADAS — CARTÓRIO</h1>
-        <Link to="/" style={{ color: '#64748b', textDecoration: 'none', fontSize: '0.9rem' }}>⚙️ Sair</Link>
       </header>
 
 
