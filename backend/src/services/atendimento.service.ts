@@ -8,25 +8,7 @@ export class AtendimentoService {
     const guiche = await prisma.guiche.findUnique({ where: { id: guicheId } });
     if (!guiche || !guiche.ativo) throw new Error('Guichê inválido ou desativado.');
 
-    const inicioDoDia = new Date();
-    inicioDoDia.setHours(0, 0, 0, 0);
-
     return prisma.$transaction(async (tx) => {
-      // 1. Consulta as ultimas duas chamadas realizadas hoje
-      const ultimasDuasChamadas = await tx.senha.findMany({
-        where: {
-          chamadaEm: { gte: inicioDoDia },
-          status: { in: ['CHAMANDO', 'EM_ATENDIMENTO', 'FINALIZADA', 'AUSENTE'] },
-        },
-        orderBy: { chamadaEm: 'desc' },
-        take: 2,
-      });
-
-      // Verifica se as duas ultimas chamadas foram prioritarias
-      const duasUltimasForamPrioritarias =
-        ultimasDuasChamadas.length === 2 &&
-        ultimasDuasChamadas.every((s) => s.tipoPrioridade === 'PRIORITARIA');
-
       // Busca e trava atomicamente a proxima senha da fila informada (SKIP LOCKED evita concorrencia entre guiches)
       const buscarProximaComLock = async (tipo: 'PRIORITARIA' | 'GERAL'): Promise<string | null> => {
         const rows = await tx.$queryRaw<Array<{ id: string }>>`
@@ -40,18 +22,9 @@ export class AtendimentoService {
         return rows[0]?.id ?? null;
       };
 
-      let proximaSenhaId: string | null = null;
-
-      // REGRA DE INTERCALACAO 2:1
-      if (duasUltimasForamPrioritarias) {
-        // Intercala: cede a vez para a fila geral para evitar starvation; se vazia, segue prioritaria
-        proximaSenhaId =
-          (await buscarProximaComLock('GERAL')) ?? (await buscarProximaComLock('PRIORITARIA'));
-      } else {
-        // Prioridade legal padrao; se esgotada, chama a geral
-        proximaSenhaId =
-          (await buscarProximaComLock('PRIORITARIA')) ?? (await buscarProximaComLock('GERAL'));
-      }
+      // Prioridade absoluta: chama todas as senhas PRIORITARIA antes da GERAL (por ordem de chegada)
+      const proximaSenhaId =
+        (await buscarProximaComLock('PRIORITARIA')) ?? (await buscarProximaComLock('GERAL'));
 
       if (!proximaSenhaId) {
         throw new Error('Não há senhas aguardando atendimento na fila do cartório.');
