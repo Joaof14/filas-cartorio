@@ -129,4 +129,35 @@ export const api = {
     });
     return res.json();
   },
+
+  async getGuichesOcupados(): Promise<Record<string, string>> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/guiches/ocupados`);
+      return res.ok ? res.json() : {};
+    } catch {
+      return {};
+    }
+  },
+
+  async ocuparGuiche(guicheId: string, sessaoId: string): Promise<{ ok: boolean; error?: string }> {
+    const res = await fetch(`${API_BASE_URL}/guiches/${guicheId}/ocupar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessaoId }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return { ok: false, error: err.error || 'Guichê já está em uso.' };
+    }
+    return { ok: true };
+  },
+
+  liberarGuicheServidor(guicheId: string, sessaoId: string): void {
+    fetch(`${API_BASE_URL}/guiches/${guicheId}/liberar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessaoId }),
+      keepalive: true,
+    }).catch(() => {});
+  },
 };

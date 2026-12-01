@@ -3,21 +3,24 @@ import { api, type EstatisticasFila } from '../services/api.ts';
 import { type Guiche, type Servico } from '../types/index.ts';
 import { socket } from '../services/socket.ts';
 import { ResumoFilaBar } from '../components/ResumoFilaBar.tsx';
-import {
-  LOCK_STORAGE_KEY,
-  getGuichesOcupadosPorOutraAba,
-  liberarGuiche,
-  renovarLockGuiche,
-  tentarOcuparGuiche,
-} from '../utils/guicheLock.ts';
+import { getCurrentTabId } from '../utils/guicheLock.ts';
+
+function extrairOcupadosPorOutros(mapa: Record<string, string>, meuSessaoId: string): Set<string> {
+  const ocupados = new Set<string>();
+  for (const [guicheId, dono] of Object.entries(mapa)) {
+    if (dono !== meuSessaoId) {
+      ocupados.add(guicheId);
+    }
+  }
+  return ocupados;
+}
 
 export function AtendentePage() {
+  const [sessaoId] = useState(() => getCurrentTabId());
   const [guiches, setGuiches] = useState<Guiche[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [guicheAtual, setGuicheAtual] = useState<Guiche | null>(null);
-  const [guichesOcupados, setGuichesOcupados] = useState<Set<string>>(() =>
-    getGuichesOcupadosPorOutraAba()
-  );
+  const [guichesOcupados, setGuichesOcupados] = useState<Set<string>>(() => new Set());
   const [carregando, setCarregando] = useState(true);
   const [stats, setStats] = useState<EstatisticasFila>({
     totalAguardando: 0,
@@ -29,47 +32,53 @@ export function AtendentePage() {
   const [aviso, setAviso] = useState('');
 
   const atualizarFila = () => api.getEstatisticasFila().then(setStats);
-  const atualizarOcupados = () => setGuichesOcupados(getGuichesOcupadosPorOutraAba());
+  const atualizarOcupados = () =>
+    api.getGuichesOcupados().then((mapa) => setGuichesOcupados(extrairOcupadosPorOutros(mapa, sessaoId)));
 
   useEffect(() => {
-    Promise.all([api.getGuiches(), api.getServicos(), api.getEstatisticasFila()])
-      .then(([g, s, st]) => {
+    Promise.all([
+      api.getGuiches(),
+      api.getServicos(),
+      api.getEstatisticasFila(),
+      api.getGuichesOcupados(),
+    ])
+      .then(([g, s, st, mapaOcupados]) => {
         setGuiches(g);
         setServicos(s);
         setStats(st);
+        setGuichesOcupados(extrairOcupadosPorOutros(mapaOcupados, sessaoId));
       })
       .finally(() => setCarregando(false));
 
+    const onOcupados = (mapa: Record<string, string>) => {
+      setGuichesOcupados(extrairOcupadosPorOutros(mapa, sessaoId));
+    };
+
     socket.on('senha:emitida', atualizarFila);
     socket.on('senha:chamada', atualizarFila);
+    socket.on('guiches:ocupados', onOcupados);
     return () => {
       socket.off('senha:emitida', atualizarFila);
       socket.off('senha:chamada', atualizarFila);
+      socket.off('guiches:ocupados', onOcupados);
     };
-  }, []);
+  }, [sessaoId]);
 
-  // Sincroniza guiches ocupados por outras abas em tempo real
+  // Atualiza periodicamente para expirar locks de dispositivos que cairam sem avisar
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === LOCK_STORAGE_KEY) atualizarOcupados();
-    };
-    window.addEventListener('storage', onStorage);
-    const interval = setInterval(atualizarOcupados, 2000);
+    const interval = setInterval(atualizarOcupados, 4000);
+    return () => clearInterval(interval);
+  }, [sessaoId]);
 
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      clearInterval(interval);
-    };
-  }, []);
-
-  // Mantem heartbeat do guiche selecionado e libera ao sair/fechar aba
+  // Mantem heartbeat no servidor para o guiche selecionado e libera ao sair/fechar
   useEffect(() => {
     if (!guicheAtual) return;
     const guicheId = guicheAtual.id;
 
-    renovarLockGuiche(guicheId);
-    const heartbeat = setInterval(() => renovarLockGuiche(guicheId), 2000);
-    const handleUnload = () => liberarGuiche(guicheId);
+    const heartbeat = setInterval(() => {
+      api.ocuparGuiche(guicheId, sessaoId).catch(() => {});
+    }, 3000);
+    const handleUnload = () => api.liberarGuicheServidor(guicheId, sessaoId);
 
     window.addEventListener('beforeunload', handleUnload);
     window.addEventListener('pagehide', handleUnload);
@@ -78,9 +87,9 @@ export function AtendentePage() {
       clearInterval(heartbeat);
       window.removeEventListener('beforeunload', handleUnload);
       window.removeEventListener('pagehide', handleUnload);
-      liberarGuiche(guicheId);
+      api.liberarGuicheServidor(guicheId, sessaoId);
     };
-  }, [guicheAtual]);
+  }, [guicheAtual, sessaoId]);
 
   useEffect(() => {
     if (senhaAtual?.status !== 'EM_ATENDIMENTO') {
@@ -91,15 +100,19 @@ export function AtendentePage() {
     return () => clearInterval(timer);
   }, [senhaAtual?.status]);
 
-  function handleSelecionarGuiche(guiche: Guiche) {
+  async function handleSelecionarGuiche(guiche: Guiche) {
     setAviso('');
-    const sucesso = tentarOcuparGuiche(guiche.id);
-    if (!sucesso) {
-      atualizarOcupados();
-      setAviso(`O ${guiche.nome} já está selecionado em outra aba. Escolha outro guichê.`);
-      return;
+    try {
+      const res = await api.ocuparGuiche(guiche.id, sessaoId);
+      if (!res.ok) {
+        atualizarOcupados();
+        setAviso(res.error || `O ${guiche.nome} já está selecionado em outro dispositivo ou aba.`);
+        return;
+      }
+      setGuicheAtual(guiche);
+    } catch {
+      setAviso('Não foi possível conectar ao servidor para reservar o guichê.');
     }
-    setGuicheAtual(guiche);
   }
 
   function handleTrocarGuiche() {
@@ -108,7 +121,7 @@ export function AtendentePage() {
       return;
     }
     if (guicheAtual) {
-      liberarGuiche(guicheAtual.id);
+      api.liberarGuicheServidor(guicheAtual.id, sessaoId);
     }
     setGuicheAtual(null);
     setAviso('');
@@ -159,7 +172,7 @@ export function AtendentePage() {
                 🧑‍💼 Selecionar Guichê de Operação
               </h1>
               <p style={{ color: '#64748b', margin: 0 }}>
-                Escolha o guichê em que você irá atender. Guichês abertos em outras abas ficam bloqueados.
+                Escolha o guichê em que você irá atender. Guichês abertos em outros dispositivos ou abas ficam bloqueados.
               </p>
             </div>
           </header>
@@ -200,7 +213,7 @@ export function AtendentePage() {
                       {g.nome}
                     </strong>
                     <small style={{ fontWeight: 600, color: ocupado ? '#b91c1c' : '#15803d' }}>
-                      {ocupado ? 'Em uso em outra aba' : 'Disponível — Entrar'}
+                      {ocupado ? 'Em uso na rede' : 'Disponível — Entrar'}
                     </small>
                   </button>
                 );
