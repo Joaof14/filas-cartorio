@@ -1,0 +1,2 @@
+CREATE INDEX "senhas_status_tipoPrioridade_createdAt_idx" ON "senhas"("status", "tipoPrioridade", "createdAt");
+CREATE INDEX "senhas_createdAt_idx" ON "senhas"("createdAt");

@@ -76,6 +76,9 @@ model Senha {
   createdAt      DateTime       @default(now()) // Hora da emissão
   chamadaEm      DateTime?      // Hora da primeira chamada
   atendimentos   Atendimento[]
+  
+  @@index([status, tipoPrioridade, createdAt])
+  @@index([createdAt])
 
   @@map("senhas")
 }

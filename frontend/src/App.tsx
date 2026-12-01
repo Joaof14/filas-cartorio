@@ -1,6 +1,7 @@
 import { Routes, Route, Link } from 'react-router-dom';
 import { TotemPage } from './pages/TotemPage';
 import { MonitorPage } from './pages/MonitorPage.tsx';
+import { OfflineBanner } from './components/OfflineBanner.tsx';
 import { AtendentePage } from './pages/AtendentePage.tsx';
 import { AdminPage } from './pages/AdminPage.tsx';
 
@@ -44,23 +45,17 @@ function HomeHub() {
   );
 }
 
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <div style={{ padding: 40, textAlign: 'center' }}>
-      <h2>{title}</h2>
-      <Link to="/" style={{ color: 'var(--color-primary)' }}>← Voltar</Link>
-    </div>
-  );
-}
-
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomeHub />} />
-      <Route path="/totem" element={<TotemPage />} />
-      <Route path="/atendente" element={<AtendentePage />} />
-      <Route path="/monitor" element={<MonitorPage />} />
-      <Route path="/admin" element={<AdminPage />} />
-    </Routes>
+    <>
+      <OfflineBanner />
+      <Routes>
+        <Route path="/" element={<HomeHub />} />
+        <Route path="/totem" element={<TotemPage />} />
+        <Route path="/atendente" element={<AtendentePage />} />
+        <Route path="/monitor" element={<MonitorPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+      </Routes>
+    </>
   );
 }
