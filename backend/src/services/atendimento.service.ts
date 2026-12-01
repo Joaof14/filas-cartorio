@@ -27,39 +27,40 @@ export class AtendimentoService {
         ultimasDuasChamadas.length === 2 &&
         ultimasDuasChamadas.every((s) => s.tipoPrioridade === 'PRIORITARIA');
 
-      // Verifica disponibilidade em cada fila
-      const temGeralAguardando = await tx.senha.findFirst({
-        where: { status: 'AGUARDANDO', tipoPrioridade: 'GERAL' },
-        orderBy: { createdAt: 'asc' },
-        include: { servico: true },
-      });
+      // Busca e trava atomicamente a proxima senha da fila informada (SKIP LOCKED evita concorrencia entre guiches)
+      const buscarProximaComLock = async (tipo: 'PRIORITARIA' | 'GERAL'): Promise<string | null> => {
+        const rows = await tx.$queryRaw<Array<{ id: string }>>`
+          SELECT "id"
+          FROM "senhas"
+          WHERE "status" = 'AGUARDANDO' AND "tipoPrioridade"::text = ${tipo}
+          ORDER BY "createdAt" ASC
+          LIMIT 1
+          FOR UPDATE SKIP LOCKED
+        `;
+        return rows[0]?.id ?? null;
+      };
 
-      const temPrioritariaAguardando = await tx.senha.findFirst({
-        where: { status: 'AGUARDANDO', tipoPrioridade: 'PRIORITARIA' },
-        orderBy: { createdAt: 'asc' },
-        include: { servico: true },
-      });
-
-      let proximaSenha: any = null;
+      let proximaSenhaId: string | null = null;
 
       // REGRA DE INTERCALACAO 2:1
-      if (duasUltimasForamPrioritarias && temGeralAguardando) {
-        // Intercala: cede a vez para a fila geral para evitar starvation
-        proximaSenha = temGeralAguardando;
-      } else if (temPrioritariaAguardando) {
-        // Prioridade legal padrão
-        proximaSenha = temPrioritariaAguardando;
-      } else if (temGeralAguardando) {
-        // Esgotada a fila prioritaria, chama a geral
-        proximaSenha = temGeralAguardando;
+      if (duasUltimasForamPrioritarias) {
+        // Intercala: cede a vez para a fila geral para evitar starvation; se vazia, segue prioritaria
+        proximaSenhaId =
+          (await buscarProximaComLock('GERAL')) ?? (await buscarProximaComLock('PRIORITARIA'));
       } else {
+        // Prioridade legal padrao; se esgotada, chama a geral
+        proximaSenhaId =
+          (await buscarProximaComLock('PRIORITARIA')) ?? (await buscarProximaComLock('GERAL'));
+      }
+
+      if (!proximaSenhaId) {
         throw new Error('Não há senhas aguardando atendimento na fila do cartório.');
       }
 
       const agora = new Date();
 
       const senhaAtualizada = await tx.senha.update({
-        where: { id: proximaSenha.id },
+        where: { id: proximaSenhaId },
         data: {
           status: 'CHAMANDO',
           chamadaEm: agora,

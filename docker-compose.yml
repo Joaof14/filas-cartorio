@@ -13,6 +13,8 @@ services:
       POSTGRES_DB: filas_cartorio
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d filas_cartorio"]
       interval: 5s
@@ -53,7 +55,7 @@ services:
     container_name: cartorio_nginx
     restart: always
     ports:
-      - "80:80"
+      - "8080:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:

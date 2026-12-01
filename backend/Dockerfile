@@ -8,6 +8,7 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npx prisma generate
 RUN npm run build
+RUN npx tsup prisma/seed.ts --out-dir dist
 
 # Estagio 2: Imagem final de producao enxuta
 FROM node:20-alpine AS runner
@@ -22,4 +23,4 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 EXPOSE 3333
 # Exemplo no backend/Dockerfile
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.cjs"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/seed.cjs && node dist/server.cjs"]
