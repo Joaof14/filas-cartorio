@@ -6,13 +6,25 @@
 
 ---
 
-## 1. Objetivo do Sistema
+## 1. Integrantes da Equipe
+
+| Integrante | Papel Principal |
+| :--- | :--- |
+| **João Lucas Oliveira de Andrade** | Scrum Master (SM) & Integração / Gitflow |
+| **João Pedro Fernandes de Aquino** | Desenvolvedor Backend (Fastify, Prisma, PostgreSQL) |
+| **Ana Jackeline Alves da Silva** | Desenvolvedora Frontend (React, Vite, UI/UX) |
+| **Paulo Henrique Medeiros da Silva** | Product Owner (PO) & Apoio ao Desenvolvimento |
+| **Guilherme de França Vasconcelos** | Quality Assurance (QA) & Testes Automatizados (Vitest) |
+
+---
+
+## 2. Objetivo do Sistema
 
 Desenvolver uma aplicação web **100% operacional em rede local (LAN)** para gerenciar o ciclo completo de atendimento presencial em cartórios — desde a emissão de senhas em totem touch pelo cidadão até a chamada com alerta sonoro e síntese de voz no painel de TV, operação simultânea de múltiplos guichês sem colisão de chamadas e painel gerencial com indicadores de produtividade (TME/TMA) e exportação em CSV.
 
 ---
 
-## 2. Descrição do Problema
+## 3. Descrição do Problema
 
 Cartórios frequentemente enfrentam quatro gargalos operacionais no atendimento presencial:
 1. **Desorganização e conflito de chamadas:** dois guichês chamando ao mesmo tempo podem acabar chamando a mesma senha sem controle transacional.
@@ -24,9 +36,9 @@ Nossa solução resolve esses pontos operando integralmente na **rede local (LAN
 
 ---
 
-## 3. Principais Funcionalidades e Regras de Negócio
+## 4. Principais Funcionalidades e Regras de Negócio
 
-### 3.1. Totem de Autoatendimento (`/totem`)
+### 4.1. Totem de Autoatendimento (`/totem`)
 - Interface *touch-first* em **2 cliques**: escolha do serviço e seleção da modalidade (`Geral` ou `Prioritária`).
 - Geração automática de código sequencial diário no formato **`SIGLA-G001`** ou **`SIGLA-P001`** (reiniciado diariamente à 00h00).
 - Exibição destacada da senha emitida e retorno automático à tela inicial após 5 segundos.
@@ -41,12 +53,12 @@ Nossa solução resolve esses pontos operando integralmente na **rede local (LAN
 | `CIV` | Registro Civil (Nascimento/Óbito) | 15 min |
 | `CAS` | Casamento e Habilitação | 25 min |
 
-### 3.2. Monitor Público TV (`/monitor`)
+### 4.2. Monitor Público TV (`/monitor`)
 - Painel *fullscreen* atualizado instantaneamente via **Socket.IO** (`senha:chamada`).
 - Exibe em destaque a senha atual, o tipo de prioridade, o serviço e o número do guichê, além do histórico das **4 chamadas anteriores**.
 - Dispara **alerta sonoro (gongo via Web Audio API)** e **locução por voz (`Web Speech API` em `pt-BR`)** anunciando senha e guichê.
 
-### 3.3. Painel do Atendente (`/atendente`)
+### 4.3. Painel do Atendente (`/atendente`)
 - **Seleção Exclusiva de Guichê na LAN:** tela pré-operacional listando os 4 guichês físicos (`Guichê 01` a `Guichê 04`). Ao entrar em um guichê, o backend registra um lock exclusivo por `sessaoId` (`POST /api/guiches/:id/ocupar`, TTL de 10s renovado por heartbeat a cada 3s) e notifica todas as telas via `guiches:ocupados`, impedindo que outro computador ou aba assuma o mesmo guichê.
 - **Chamada Atômica + Intercalação Legal 2:1:**
   - Transação no PostgreSQL utilizando **`SELECT ... FOR UPDATE SKIP LOCKED`**, garantindo que chamadas simultâneas de guichês distintos nunca peguem a mesma senha.
@@ -54,17 +66,17 @@ Nossa solução resolve esses pontos operando integralmente na **rede local (LAN
 - **Ciclo Completo de Atendimento:** iniciar atendimento (com cronômetro ao vivo), rechamar na TV, marcar como ausente, concluir atendimento ou transferir para outro serviço preservando o `tipoPrioridade`.
 - **Contadores em Tempo Real:** barra `ResumoFilaBar` exibindo total aguardando, prioritárias e gerais.
 
-### 3.4. Painel Administrativo (`/admin`)
+### 4.4. Painel Administrativo (`/admin`)
 - KPIs dos últimos 7 dias: **Total Emitidas**, **Concluídas**, **Ausências**, **TME** (Tempo Médio de Espera em min) e **TMA** (Tempo Médio de Atendimento em min).
 - **Exportação CSV** (`GET /api/relatorios/exportar-csv`): gera arquivo `.csv` delimitado por `;` com as últimas 1.000 senhas, pronto para abrir no Microsoft Excel.
 
-### 3.5. Resiliência Offline / LAN
+### 4.5. Resiliência Offline / LAN
 - `OfflineBanner` monitora `/health` e exibe alerta visual imediato caso a comunicação com o servidor LAN caia.
 - `FooterLanStatus` identifica a operação local do terminal.
 
 ---
 
-## 4. Tecnologias Utilizadas
+## 5. Tecnologias Utilizadas
 
 | Camada | Tecnologias e Versões |
 | :--- | :--- |
@@ -76,7 +88,7 @@ Nossa solução resolve esses pontos operando integralmente na **rede local (LAN
 
 ---
 
-## 5. Estrutura do Projeto
+## 6. Estrutura do Projeto
 
 ```text
 filas-cartorio/
@@ -117,7 +129,7 @@ filas-cartorio/
 
 ---
 
-## 6. Instruções de Execução e Variáveis de Ambiente
+## 7. Instruções de Execução e Variáveis de Ambiente
 
 ### Pré-requisitos
 - **Node.js 20+** e **npm**
@@ -165,25 +177,13 @@ npm test
 
 ---
 
-## 7. Aplicação Navegável (MVP)
+## 8. Aplicação Navegável (MVP)
 
 - **Rotas funcionais (acessíveis localmente ou via IP na LAN):**
   - **Totem de Autoatendimento (Tablet/Kiosk):** `/totem`
   - **Monitor Público TV (Televisor/Telão):** `/monitor`
   - **Painel do Atendente (Estações de Guichê):** `/atendente`
   - **Dashboard Administrativo (Gestão/Tabelião):** `/admin`
-
----
-
-## 8. Integrantes da Equipe
-
-| Integrante | Papel Principal |
-| :--- | :--- |
-| **João Lucas Oliveira de Andrade** | Scrum Master (SM) & Integração / Gitflow |
-| **João Pedro Fernandes de Aquino** | Desenvolvedor Backend (Fastify, Prisma, PostgreSQL) |
-| **Ana Jackeline Alves da Silva** | Desenvolvedora Frontend (React, Vite, UI/UX) |
-| **Paulo Henrique Medeiros da Silva** | Product Owner (PO) & Apoio ao Desenvolvimento |
-| **Guilherme de França Vasconcelos** | Quality Assurance (QA) & Testes Automatizados (Vitest) |
 
 ---
 
