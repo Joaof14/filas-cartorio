@@ -10,8 +10,8 @@
 
 | Integrante | Papel Principal |
 | :--- | :--- |
-| **João Lucas Oliveira de Andrade** | Scrum Master (SM) & Integração / Gitflow |
-| **João Pedro Fernandes de Aquino** | Desenvolvedor Backend (Fastify, Prisma, PostgreSQL) |
+| **João Lucas Oliveira de Andrade** | Desenvolvedor Backend (Fastify, Prisma, PostgreSQL) |
+| **João Pedro Fernandes de Aquino** | Scrum Master (SM) & Desenvolvedor Fullstack |
 | **Ana Jackeline Alves da Silva** | Desenvolvedora Frontend (React, Vite, UI/UX) |
 | **Paulo Henrique Medeiros da Silva** | Product Owner (PO) & Apoio ao Desenvolvimento |
 | **Guilherme de França Vasconcelos** | Quality Assurance (QA) & Testes Automatizados (Vitest) |
