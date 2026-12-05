@@ -166,6 +166,14 @@ erDiagram
     }
 ```
 
+### Evolução da Modelagem (Unidade II → Implementação Final)
+
+Em relação ao diagrama conceitual inicial (`DIagramaER.pdf` da Unidade II), a modelagem final implementada no Prisma (`schema.prisma`) passou por três evoluções técnicas justificadas:
+
+1. **Separação de `Senha` e `Atendimento` (Normalização):** no modelo inicial, uma única tabela `Atendimento` concentrava dados da senha emitida e da execução no guichê. No sistema final, `Senha` guarda o ciclo da fila (`codigo`, `tipoPrioridade`, `status`, `createdAt`, `chamadaEm`), enquanto `Atendimento` registra a alocação ao guichê e a duração real (`inicioEm`, `fimEm`), permitindo transferências entre serviços e cálculo preciso de TME e TMA.
+2. **Chaves Primárias `UUID`:** substituição de `id int` por `uuid` para evitar previsibilidade de identificadores na API REST e facilitar futuras integrações distribuídas.
+3. **Generalização de `Atendente` para `Usuario` com `Role`:** permite suportar tanto o perfil `ATENDENTE` quanto o perfil `GESTOR` em uma única entidade autenticável (já preparada para a tela de login pós-MVP), enquanto o controle de qual terminal opera cada guichê no MVP é feito em tempo real via lock na LAN (`/api/guiches/:id/ocupar`).
+
 ---
 
 ## 7. Endpoints REST e Eventos WebSocket

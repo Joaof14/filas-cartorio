@@ -181,9 +181,9 @@ npm test
 | :--- | :--- |
 | **João Lucas Oliveira de Andrade** | Scrum Master (SM) & Integração / Gitflow |
 | **João Pedro Fernandes de Aquino** | Desenvolvedor Backend (Fastify, Prisma, PostgreSQL) |
-| **Ana Jackeline** | Desenvolvedora Frontend (React, Vite, UI/UX) |
+| **Ana Jackeline Alves da Silva** | Desenvolvedora Frontend (React, Vite, UI/UX) |
 | **Paulo Henrique Medeiros da Silva** | Product Owner (PO) & Apoio ao Desenvolvimento |
-| **Guilherme França** | Quality Assurance (QA) & Testes Automatizados (Vitest) |
+| **Guilherme de França Vasconcelos** | Quality Assurance (QA) & Testes Automatizados (Vitest) |
 
 ---
 
